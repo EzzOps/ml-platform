@@ -1,0 +1,29 @@
+# ml-platform KIND cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+kind: Cluster
+name: ml-platform
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30008
+        hostPort: 30008
+        protocol: TCP
+      - containerPort: 31001
+        hostPort: 31001
+        protocol: TCP
+      - containerPort: 31002
+        hostPort: 31002
+        protocol: TCP
+      - containerPort: 31003
+        hostPort: 31003
+        protocol: TCP
+      - containerPort: 31004
+        hostPort: 31004
+        protocol: TCP
+      - containerPort: 31005
+        hostPort: 31005
+        protocol: TCP
+      - containerPort: 31006
+        hostPort: 31006
+        protocol: TCP
+  - role: worker
