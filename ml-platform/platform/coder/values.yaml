@@ -10,4 +10,5 @@ coder:
   image:
     tag: v2.40.4
   service:
-    type: LoadBalancer
+    type: NodePort
+    httpNodePort: 32001

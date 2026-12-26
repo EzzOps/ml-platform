@@ -22,6 +22,24 @@ keycloakConfigCli:
             "enabled": true,
             "secret": "supersecretclientsecret",
             "redirectUris": ["http://169.58.140.184:30008/api/dex/callback"]
+          },
+          {
+            "clientId": "coder",
+            "enabled": true,
+            "secret": "coder-client-secret",
+            "redirectUris": ["http://169.58.140.184:32001/auth/oidc/callback"]
+          },
+          {
+            "clientId": "argo-workflows",
+            "enabled": true,
+            "secret": "argo-workflows-client-secret",
+            "redirectUris": ["http://169.58.140.184:32002/oauth2/callback"]
+          },
+          {
+            "clientId": "kserve-dashboard",
+            "enabled": true,
+            "secret": "kserve-dashboard-client-secret",
+            "redirectUris": ["http://169.58.140.184:32003/oauth2/callback"]
           }
         ]
       }

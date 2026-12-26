@@ -647,7 +647,9 @@ server:
   # -- Service target port for server
   serviceTargetPort: 2746
   # -- Service node port
-  serviceNodePort: # 32746
+  service:
+    type: NodePort
+    serviceNodePort: 32002
   # -- Service port name
   servicePortName: "" # http
 
