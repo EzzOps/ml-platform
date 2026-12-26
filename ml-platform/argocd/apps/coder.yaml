@@ -8,24 +8,12 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/coder/coder
-    path: helm/coder
-    targetRevision: v2.40.4
+    repoURL: https://github.com/EzzOps/ml-platform
+    targetRevision: master
+    chart: coder
     helm:
-      values: |
-        coder:
-          env:
-            - name: CODER_ACCESS_URL
-              value: "https://coder.example.com"
-            - name: CODER_PG_CONNECTION_URL
-              valueFrom:
-                secretKeyRef:
-                  name: coder-db-connection
-                  key: url
-          image:
-            tag: v2.40.4
-          service:
-            type: LoadBalancer
+      valueFiles:
+        - ../../platform/coder/values.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: coder
