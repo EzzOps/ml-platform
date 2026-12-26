@@ -1,0 +1,57 @@
+# Keycloak CR - the main custom resource for the operator
+apiVersion: k8s.keycloak.org/v2beta1
+kind: Keycloak
+metadata:
+  name: keycloak
+  namespace: keycloak
+spec:
+  # Number of Keycloak replicas
+  instances: 1
+
+  # First-start without a pre-built distribution cannot use --optimized
+  startOptimized: false
+
+  # No ingress - external access via NodePort service (see nodeport-service.yaml)
+  ingress:
+    enabled: false
+
+  # Database configuration - connects to the external postgres StatefulSet
+  db:
+    vendor: postgres
+    host: keycloak-postgres
+    port: 5432
+    usernameSecret:
+      name: keycloak-postgres
+      key: username
+    passwordSecret:
+      name: keycloak-postgres
+      key: postgres-password
+    database: keycloak
+
+  # HTTP listener configuration (NodePort for external access)
+  http:
+    httpEnabled: true
+    httpPort: 8080
+    serviceHttpPort: 31001
+
+  # Hostname configuration for external access (NodePort URL, port included so the OIDC issuer matches)
+  hostname:
+    strict: false
+    hostname: http://169.58.140.184:31001
+
+  # Bootstrap admin credentials (only used on initial cluster creation)
+  bootstrapAdmin:
+    user:
+      secret: keycloak-admin-secret
+
+  # Custom images (quay.io is reachable)
+  image: quay.io/keycloak/keycloak:26.8.4
+
+  # Resources
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 1
+      memory: 1Gi

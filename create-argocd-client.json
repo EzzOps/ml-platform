@@ -1,0 +1,10 @@
+{
+  "clientId": "argocd",
+  "enabled": true,
+  "protocol": "openid-connect",
+  "publicClient": false,
+  "standardFlowEnabled": true,
+  "redirectUris": ["https://169.58.140.184:30008/auth/callback"],
+  "webOrigins": ["https://169.58.140.184:30008"],
+  "secret": "argocd-oidc-secret-2026"
+}

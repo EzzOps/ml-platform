@@ -1,22 +1,20 @@
+# Manages the Keycloak stack: PostgreSQL, the Keycloak CR, realm import, OIDC client, and NodePort.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: argocd-self
+  name: keycloak
   namespace: argocd
   finalizers:
     - resources-finalizer.argoproj.io
 spec:
   project: default
   source:
-    repoURL: 'https://github.com/EzzOps/ml-platform'
+    repoURL: https://github.com/EzzOps/ml-platform
     targetRevision: master
-    chart: argo-cd
-    helm:
-      valueFiles:
-        - ../install/values.yaml
+    path: ml-platform/platform/keycloak/
   destination:
     server: https://kubernetes.default.svc
-    namespace: argocd
+    namespace: keycloak
   syncPolicy:
     automated:
       prune: true

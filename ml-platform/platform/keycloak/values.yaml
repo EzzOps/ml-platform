@@ -1,0 +1,27 @@
+auth:
+  adminUser: "admin"
+  existingSecret: "keycloak-admin-secret"
+  passwordSecretKey: "admin-password"
+service:
+  type: NodePort
+  ports:
+    http: 80
+replicaCount: 1
+postgresql:
+  enabled: true
+keycloakConfigCli:
+  enabled: true
+  configuration:
+    argocd-realm.json: |
+      {
+        "realm": "argocd",
+        "enabled": true,
+        "clients": [
+          {
+            "clientId": "argocd",
+            "enabled": true,
+            "secret": "supersecretclientsecret",
+            "redirectUris": ["http://169.58.140.184:30008/api/dex/callback"]
+          }
+        ]
+      }

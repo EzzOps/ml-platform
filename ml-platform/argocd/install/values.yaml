@@ -43,7 +43,7 @@ crds:
 global:
   # -- Default domain used by all components
   ## Used for ingresses, certificates, SSO, notifications, etc.
-  domain: argocd.example.com
+  domain: 169.58.140.184:30008
 
   # -- Runtime class name for all components
   runtimeClassName: ""
@@ -231,22 +231,28 @@ configs:
     # Dex configuration
     # dex.config: |
     #   connectors:
-    #     # GitHub example
-    #     - type: github
-    #       id: github
-    #       name: GitHub
+    #     - type: oidc
+    #       id: keycloak
+    #       name: Keycloak
     #       config:
-    #         clientID: aabbccddeeff00112233
-    #         clientSecret: $dex.github.clientSecret # Alternatively $<some_K8S_secret>:dex.github.clientSecret
-    #         orgs:
-    #         - name: your-github-org
+    #         issuer: http://keycloak.keycloak.svc.cluster.local/realms/argocd
+    #         clientID: argocd
+    #         clientSecret: keycloak-oidc-secret
 
-    # OIDC configuration as an alternative to dex (optional).
-    # oidc.config: |
-    #   name: AzureAD
-    #   issuer: https://login.microsoftonline.com/TENANT_ID/v2.0
-    #   clientID: aaaabbbbccccddddeee
-    #   clientSecret: $oidc.azuread.clientSecret
+    # OIDC configuration - Keycloak (installed via the Keycloak Operator)
+    # Issuer is the external NodePort URL so both the browser and the Argo CD
+    # server can reach it (Keycloak resolves its issuer dynamically,
+    # hostname.strict=false).
+    oidc.config: |
+      name: Keycloak
+      issuer: http://169.58.140.184:31001/realms/argocd
+      clientID: argocd
+      clientSecret: argocd-oidc-secret-2026
+      requestedScopes:
+        - openid
+        - profile
+        - email
+        - groups
     #   # Optional: set to true to use Azure Workload Identity instead of clientSecret
     #   azure:
     #     useWorkloadIdentity: false
@@ -470,7 +476,16 @@ configs:
 
     # -- File containing user-defined policies and role definitions.
     # @default -- `''` (See [values.yaml])
-    policy.csv: ""
+    policy.csv: |
+      # Admin role gets full access
+      p, role:admin, applications, *, */*, allow
+      p, role:admin, appprojects, *, *, allow
+      p, role:admin, clusters, *, allow
+      p, role:admin, repositories, *, allow
+      p, role:admin, logs, *, allow
+      # Group mapping from Keycloak (groups claim in token)
+      # The 'admin' role in the Keycloak realm 'argocd' is passed via the token's groups
+      g, admin, role:admin
     # Policy rules are in the form:
     #  p, subject, resource, action, object, effect
     # Role definitions and bindings are in the form:

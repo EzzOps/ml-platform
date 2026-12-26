@@ -1,0 +1,74 @@
+# Argo CD realm + client + user, declared in Git and reconciled by the keycloak-operator.
+# The operator's import job creates the realm exactly as given (standard Keycloak
+# RealmRepresentation), including the confidential `argocd` client (with secret and
+# redirect URIs), the `groups` client scope (so the OIDC token carries the `groups`
+# claim for Argo CD RBAC), and the argo-admin user with its password.
+apiVersion: k8s.keycloak.org/v2beta1
+kind: KeycloakRealmImport
+metadata:
+  name: argocd-realm
+  namespace: keycloak
+spec:
+  keycloakCRName: keycloak
+  realm:
+    realm: argocd
+    enabled: true
+    displayName: "Argo CD"
+    # Plain HTTP on the VPS NodePort -> realm must not force TLS
+    sslRequired: none
+    # Realm role used by Argo CD RBAC (see argocd/install/policy.csv, role:admin)
+    roles:
+      realm:
+      - name: admin
+    # Group used for the OIDC `groups` claim (Argo CD RBAC group:admin)
+    groups:
+    - name: admin
+    # Client scope that emits the `groups` claim
+    clientScopes:
+    - name: groups
+      protocol: openid-connect
+      protocolMappers:
+      - name: groups
+        protocol: openid-connect
+        protocolMapper: oidc-group-membership-mapper
+        consentRequired: false
+        config:
+          claim.name: groups
+          full.path: "true"
+    # Confidential OIDC client consumed by Argo CD (argocd-cm oidc.config)
+    clients:
+    - clientId: argocd
+      name: Argo CD
+      enabled: true
+      publicClient: false
+      secret: argocd-oidc-secret-2026
+      redirectUris:
+      - https://169.58.140.184:30008/auth/callback
+      - http://169.58.140.184:30008/auth/callback
+      webOrigins:
+      - https://169.58.140.184:30008
+      - http://169.58.140.184:30008
+      - "+"
+      defaultClientScopes:
+      - openid
+      - profile
+      - email
+      - roles
+      - web-origins
+      - groups
+    users:
+    - username: argo-admin
+      enabled: true
+      email: admin@example.com
+      emailVerified: true
+      firstName: Argo
+      lastName: Admin
+      realmRoles:
+      - admin
+      - default-roles-argocd
+      groups:
+      - /admin
+      credentials:
+      - type: password
+        value: argocd-ui-2026
+        temporary: false

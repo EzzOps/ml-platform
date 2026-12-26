@@ -1,0 +1,30 @@
+# OIDC client for Argo CD - declared in Git, created by the operator
+apiVersion: v1
+kind: Secret
+metadata:
+  name: keycloak-argocd-client
+  namespace: keycloak
+type: Opaque
+stringData:
+  client-secret: "keycloak-oidc-secret"
+---
+apiVersion: k8s.keycloak.org/v2alpha1
+kind: KeycloakOIDCClient
+metadata:
+  name: argocd
+  namespace: keycloak
+spec:
+  keycloakCRName: keycloak
+  realm: argocd
+  client:
+    enabled: true
+    publicClient: false
+    redirectUris:
+      - http://169.58.140.184:30008/auth/callback
+    webOrigins:
+      - "+"
+    auth:
+      method: client-secret
+      secretRef:
+        name: keycloak-argocd-client
+        key: client-secret

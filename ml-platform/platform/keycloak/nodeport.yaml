@@ -1,0 +1,19 @@
+# External access to Keycloak via NodePort
+# The operator manages the in-cluster service "keycloak"; this one exposes it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak-nodeport
+  namespace: keycloak
+  labels:
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/component: external
+spec:
+  type: NodePort
+  selector:
+    application: keycloak
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    nodePort: 30009
