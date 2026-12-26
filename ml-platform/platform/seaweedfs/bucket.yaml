@@ -1,0 +1,11 @@
+# S3 bucket for ML artifacts (models, datasets, feature store exports).
+# Exposed through the Seaweed S3 gateway (s3 component of the ml-storage cluster).
+apiVersion: seaweed.seaweedfs.com/v1
+kind: Bucket
+metadata:
+  name: ml-models
+  namespace: seaweedfs-operator
+spec:
+  name: ml-models
+  seaweedRef:
+    name: ml-storage

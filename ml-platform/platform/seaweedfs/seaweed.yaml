@@ -1,0 +1,28 @@
+# Seaweed cluster for ML platform object storage (MinIO replacement).
+# Components: master (coordination) + volume (object storage, PVC-backed)
+# + filer (filesystem + S3 gateway; S3 enabled by default on the filer).
+#
+# The operator release lives in `seaweedfs-operator` and by default only
+# watches that namespace, so all CRs are created here.
+apiVersion: seaweed.seaweedfs.com/v1
+kind: Seaweed
+metadata:
+  name: ml-storage
+  namespace: seaweedfs-operator
+spec:
+  image: chrislusf/seaweedfs
+  version: "3.96"
+  master:
+    replicas: 1
+  volume:
+    kind: StatefulSet
+    replicas: 1
+    requests:
+      storage: 10Gi
+    storageClassName: local-path
+  filer:
+    replicas: 1
+    s3:
+      enabled: true
+    service:
+      type: NodePort

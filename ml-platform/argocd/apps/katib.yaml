@@ -1,0 +1,26 @@
+# Katib - Kubeflow hyperparameter tuning controller + operator.
+#
+# Katib has no official Helm chart; the upstream project ships kustomize
+# overlays. This app tracks the `katib-standalone` install (controller,
+# webhooks, CRDs, DB manager + in-cluster MySQL, UI) pinned to the latest
+# release, for full declarative / reproducible GitOps.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: katib
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/kubeflow/katib
+    targetRevision: v0.19.0
+    path: manifests/v1beta1/installs/katib-standalone
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kubeflow
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
