@@ -646,10 +646,19 @@ server:
   servicePort: 2746
   # -- Service target port for server
   serviceTargetPort: 2746
-  # -- Service node port
   service:
     type: NodePort
     serviceNodePort: 32002
+  sso:
+    enabled: true
+    issuer: http://169.58.140.184:31001/realms/argocd
+    clientId:
+      name: argo-server-sso
+      key: client-id
+    clientSecret:
+      name: argo-server-sso
+      key: client-secret
+    redirectUrl: http://169.58.140.184:32002/oauth2/callback
   # -- Service port name
   servicePortName: "" # http
 
