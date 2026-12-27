@@ -13,7 +13,7 @@ spec:
     chart: mlflow
     helm:
       valueFiles:
-        - ../../platform/mlflow/values.yaml
+        - https://raw.githubusercontent.com/EzzOps/ml-platform/master/ml-platform/platform/mlflow/values.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: mlflow

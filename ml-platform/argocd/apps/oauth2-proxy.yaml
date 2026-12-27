@@ -13,7 +13,7 @@ spec:
     chart: oauth2-proxy
     helm:
       valueFiles:
-        - ../../platform/oauth2-proxy/values.yaml
+        - https://raw.githubusercontent.com/EzzOps/ml-platform/master/ml-platform/platform/oauth2-proxy/values.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: mlflow

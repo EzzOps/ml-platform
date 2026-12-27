@@ -499,7 +499,7 @@ tracking:
   service:
     ## @param tracking.service.type mlflow service type
     ##
-    type: LoadBalancer
+    type: NodePort
     ## @param tracking.service.ports.http mlflow service HTTP port
     ## @param tracking.service.ports.https mlflow service HTTPS port
     ##
@@ -512,7 +512,7 @@ tracking:
     ## NOTE: choose port between <30000-32767>
     ##
     nodePorts:
-      http: ""
+      http: "32005"
       https: ""
     ## @param tracking.service.clusterIP mlflow service Cluster IP
     ## e.g.:
@@ -836,7 +836,7 @@ tracking:
 run:
   ## @param run.enabled Enable Run deployment
   ##
-  enabled: true
+  enabled: false
   ## @param run.useJob Deploy as job
   ##
   useJob: false
