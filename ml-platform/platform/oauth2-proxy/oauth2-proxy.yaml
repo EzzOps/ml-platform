@@ -1,0 +1,112 @@
+# oauth2-proxy in front of MLflow - Keycloak OIDC SSO entrypoint.
+# Raw manifests (upstream image quay.io/oauth2-proxy/oauth2-proxy) -
+# the Bitnami oauth2-proxy chart was removed in favor of this git-tracked,
+# fully declarative manifest. Upstream is the official MLflow chart service
+# (mlflow-mlflow:5000) declared by the mlflow app.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oauth2-proxy-config
+  namespace: mlflow
+data:
+  oauth2_proxy.cfg: |
+    provider = "oidc"
+    oidc_issuer_url = "http://169.58.140.184:31001/realms/argocd"
+    client_id = "mlflow"
+    client_secret_file = "/etc/oauth2-proxy/secret/client_secret"
+    cookie_secret_file = "/etc/oauth2-proxy/secret/cookie_secret"
+    cookie_name = "_mlflow_oauth2"
+    cookie_domains = [ "169.58.140.184" ]
+    email_domains = [ "*" ]
+    upstreams = [ "http://mlflow-mlflow.mlflow.svc.cluster.local:5000" ]
+    redirect_url = "http://169.58.140.184:32004/oauth2/callback"
+    scope = "openid profile email groups"
+    pass_basic_auth = false
+    pass_user_headers = true
+    set_xauthrequest = true
+    skip_provider_button = true
+    provider_display_name = "ML Platform (Keycloak)"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: oauth2-proxy-secret
+  namespace: mlflow
+type: Opaque
+stringData:
+  # Client secret matches spec.realm.clients[mlflow].secret in
+  # ml-platform/platform/keycloak/realm-import.yaml (tracked in git,
+  # same convention as argocd-oidc-secret-2026).
+  client_secret: "mlflow-oidc-secret-2026"
+  # 32-byte AES cookie secret (hex).
+  cookie_secret: "b513d3b2d88135ce69bfa81cecc323a2"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlflow-oauth2-proxy
+  namespace: mlflow
+  labels:
+    app: mlflow-oauth2-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mlflow-oauth2-proxy
+  template:
+    metadata:
+      labels:
+        app: mlflow-oauth2-proxy
+    spec:
+      containers:
+        - name: oauth2-proxy
+          image: quay.io/oauth2-proxy/oauth2-proxy:v7.14.2
+          args:
+            - --config=/etc/oauth2-proxy/oauth2_proxy.cfg
+            - --http-address=:4180
+            - --oidc-issuer-url=http://169.58.140.184:31001/realms/argocd
+          ports:
+            - containerPort: 4180
+              name: http
+          volumeMounts:
+            - name: config
+              mountPath: /etc/oauth2-proxy
+              readOnly: true
+            - name: secret
+              mountPath: /etc/oauth2-proxy/secret
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+      volumes:
+        - name: config
+          configMap:
+            name: oauth2-proxy-config
+        - name: secret
+          secret:
+            secretName: oauth2-proxy-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlflow-oauth2-proxy
+  namespace: mlflow
+  labels:
+    app: mlflow-oauth2-proxy
+spec:
+  type: NodePort
+  ports:
+    - name: http
+      port: 4180
+      targetPort: http
+      nodePort: 32004
+  selector:
+    app: mlflow-oauth2-proxy
