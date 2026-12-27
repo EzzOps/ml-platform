@@ -8,8 +8,8 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://charts.bitnami.com/bitnami
-    targetRevision: 5.1.17
+    repoURL: ghcr.io/mlflow/charts
+    targetRevision: 3.19.0
     chart: mlflow
     helm:
       valueFiles:
