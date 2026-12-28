@@ -1,0 +1,65 @@
+# Coder database - PostgreSQL via vanilla K8s manifests (git-tracked).
+# We use a standard PostgreSQL StatefulSet + Service + Secret for Coder.
+# This allows Coder to connect to postgres with username=coder, password=coder
+apiVersion: v1
+kind: Secret
+metadata:
+  name: coder-db-connection
+  namespace: coder
+type: Opaque
+stringData:
+  url: postgresql://coder:***@postgres.coder.svc.cluster.local:5432/coder?sslmode=disable
+  password: coder-pg-pass
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: coder
+spec:
+  ports:
+  - port: 5432
+    name: postgres
+  selector:
+    app: postgres
+  clusterIP: None  # headless for StatefulSet
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: coder
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5432
+          name: postgres
+        env:
+        - name: POSTGRES_DB
+          value: coder
+        - name: POSTGRES_USER
+          value: coder
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: coder-db-connection
+              key: password
+        volumeMounts:
+        - name: postgres-data
+          mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: postgres-data
+          emptyDir: {}

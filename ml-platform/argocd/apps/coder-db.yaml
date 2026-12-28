@@ -1,0 +1,23 @@
+# Coder PostgreSQL - git-tracked manifests (postgres + coder-db-connection secret).
+# Deploys db.yaml which the 'coder' app's values reference via secretKeyRef.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: coder-db
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/EzzOps/ml-platform
+    targetRevision: master
+    path: ml-platform/platform/coder/db.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: coder
+  syncPolicy:
+    createNamespace: true
+    automated:
+      prune: true
+      selfHeal: true

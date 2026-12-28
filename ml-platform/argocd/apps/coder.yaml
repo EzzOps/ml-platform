@@ -8,16 +8,20 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/EzzOps/ml-platform
-    targetRevision: master
+    # Official Coder Helm repo. Coder app version 2.40.4 (matches image tag below).
+    repoURL: https://helm.coder.com/v2
+    targetRevision: 2.40.4
     chart: coder
     helm:
+      # Values are Git-tracked in this repo and referenced by raw URL,
+      # so the whole stack stays declarative / reproducible.
       valueFiles:
-        - ../../platform/coder/values.yaml
+        - https://raw.githubusercontent.com/EzzOps/ml-platform/master/ml-platform/platform/coder/values.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: coder
   syncPolicy:
+    createNamespace: true
     automated:
       prune: true
       selfHeal: true

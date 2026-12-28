@@ -480,9 +480,9 @@ configs:
       # Admin role gets full access
       p, role:admin, applications, *, */*, allow
       p, role:admin, appprojects, *, *, allow
-      p, role:admin, clusters, *, allow
-      p, role:admin, repositories, *, allow
-      p, role:admin, logs, *, allow
+      p, role:admin, clusters, *, *, allow
+      p, role:admin, repositories, *, *, allow
+      p, role:admin, logs, *, *, allow
       # Group mapping from Keycloak (groups claim in token)
       # The 'admin' role in the Keycloak realm 'argocd' is passed via the token's groups
       g, admin, role:admin
