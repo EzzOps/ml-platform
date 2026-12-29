@@ -17,6 +17,13 @@ coder:
       value: "openid,profile,email,groups"
   image:
     tag: v2.40.4
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: 2
+      memory: 2Gi
   service:
     type: NodePort
     httpNodePort: 32010
