@@ -76,6 +76,26 @@ spec:
       - profile
       - email
       - groups
+    # Confidential OIDC client consumed by Coder (NodePort 32010).
+    # Coder's OIDC callback is <CODER_ACCESS_URL>/api/v2/users/oidc/callback.
+    - clientId: coder
+      name: Coder
+      enabled: true
+      publicClient: false
+      secret: coder-oidc-secret-2026
+      standardFlowEnabled: true
+      redirectUris:
+      - http://169.58.140.184:32010/api/v2/users/oidc/callback
+      - https://169.58.140.184:32010/api/v2/users/oidc/callback
+      webOrigins:
+      - http://169.58.140.184:32010
+      - https://169.58.140.184:32010
+      - "+"
+      defaultClientScopes:
+      - openid
+      - profile
+      - email
+      - groups
     users:
     - username: argo-admin
       enabled: true
