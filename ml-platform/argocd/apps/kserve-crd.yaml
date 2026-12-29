@@ -4,18 +4,18 @@ metadata:
   name: kserve-crd
   namespace: argocd
   finalizers:
-    - resources-finalizer.argoproj.io
+    - resources-finalizer.argocd.argoproj.io
 spec:
   project: default
   source:
-    repoURL: oci://ghcr.io/kserve/charts
-    targetRevision: v0.21.0
+    repoURL: https://github.com/EzzOps/ml-platform
+    targetRevision: master
+    path: ml-platform/platform/kserve
     chart: kserve-crd
   destination:
     server: https://kubernetes.default.svc
     namespace: kserve
   syncPolicy:
-    createNamespace: true
     automated:
       prune: true
       selfHeal: true

@@ -1,0 +1,139 @@
+# MLflow server - git-tracked raw manifests.
+#
+# Replaces the previous 'mlflow' OCI Helm chart (ghcr.io/mlflow/charts), which is
+# no longer reachable (403). Translated 1:1 from platform/mlflow/values.yaml so the
+# behavior is identical:
+#   - image ghcr.io/mlflow/mlflow, port 5000, 4 gunicorn workers
+#   - SQLite backend on the /mlflow PVC, server-proxied artifacts
+#   - allowed hosts: VPS IP (NodePort access), in-cluster FQDN (GC/metrics), pod IPs
+#   - Service named 'mlflow-mlflow' (NodePort) - the name the oauth2-proxy upstream
+#     expects: http://mlflow-mlflow.mlflow.svc.cluster.local:5000
+#   - probes: startup (10s/30x), liveness (20s), readiness (10s) on /health
+#
+# The values file next to this manifest (values.yaml) is kept for documentation.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mlflow-mlflow
+  labels:
+    app.kubernetes.io/name: mlflow
+    app.kubernetes.io/instance: mlflow-mlflow
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mlflow-mlflow-data
+  labels:
+    app.kubernetes.io/name: mlflow
+    app.kubernetes.io/instance: mlflow-mlflow
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlflow-mlflow
+  labels:
+    app.kubernetes.io/name: mlflow
+    app.kubernetes.io/instance: mlflow-mlflow
+spec:
+  replicas: 1
+  # SQLite backend + RWOP PVC: Recreate (single writer), matches chart behavior.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mlflow-mlflow
+  template:
+    metadata:
+      labels:
+        app: mlflow-mlflow
+    spec:
+      serviceAccountName: mlflow-mlflow
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mlflow
+          image: ghcr.io/mlflow/mlflow:v3.8.1
+          imagePullPolicy: IfNotPresent
+          command: ["mlflow"]
+          args:
+            - server
+            - --host=0.0.0.0
+            - --port=5000
+            - --workers=4
+            - --backend-store-uri=sqlite:////mlflow/mlflow.db
+            - --artifacts-destination=/mlflow/artifacts
+            - --serve-artifacts
+            - --allowed-hosts=169.58.140.184:*,mlflow-mlflow.mlflow.svc.cluster.local:*,10.*
+          ports:
+            - name: http
+              containerPort: 5000
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 1
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: data
+              mountPath: /mlflow
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: mlflow-mlflow-data
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlflow-mlflow
+  labels:
+    app.kubernetes.io/name: mlflow
+    app.kubernetes.io/instance: mlflow-mlflow
+spec:
+  # NodePort is cluster-assigned (recorded in the platform map after first sync);
+  # external entrypoint is the oauth2-proxy NodePort 32004.
+  type: NodePort
+  selector:
+    app: mlflow-mlflow
+  ports:
+    - name: http
+      port: 5000
+      targetPort: http

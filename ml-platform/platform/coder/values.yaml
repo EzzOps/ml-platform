@@ -1,7 +1,7 @@
 coder:
   env:
     - name: CODER_ACCESS_URL
-      value: "http://169.58.140.184:32001"
+      value: "http://169.58.140.184:32010"
     - name: CODER_PG_CONNECTION_URL
       valueFrom:
         secretKeyRef:
@@ -11,4 +11,4 @@ coder:
     tag: v2.40.4
   service:
     type: NodePort
-    httpNodePort: 32001
+    httpNodePort: 32010

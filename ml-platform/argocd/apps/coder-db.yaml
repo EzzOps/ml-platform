@@ -12,12 +12,12 @@ spec:
   source:
     repoURL: https://github.com/EzzOps/ml-platform
     targetRevision: master
-    path: ml-platform/platform/coder/db.yaml
+    path: ml-platform/platform/coder/db
   destination:
     server: https://kubernetes.default.svc
     namespace: coder
   syncPolicy:
-    createNamespace: true
+
     automated:
       prune: true
       selfHeal: true

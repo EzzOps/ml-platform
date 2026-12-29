@@ -13,12 +13,12 @@ spec:
     chart: argo-workflows
     helm:
       valueFiles:
-        - ../../platform/argo-workflows/values.yaml
+        - https://raw.githubusercontent.com/EzzOps/ml-platform/master/ml-platform/platform/argo-workflows/values.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: argo
   syncPolicy:
-    createNamespace: true
+
     automated:
       prune: true
       selfHeal: true

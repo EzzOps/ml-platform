@@ -1,24 +1,18 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: argocd-self
+  name: bootstrap-namespaces
   namespace: argocd
-  finalizers:
-    - resources-finalizer.argoproj.io
 spec:
   project: default
   source:
-    repoURL: https://github.com/EzzOps/ml-platform
+    repoURL: https://github.com/EzzOps/ml-platform.git
     targetRevision: master
-    chart: argo-cd
-    helm:
-      valueFiles:
-        - ../install/values.yaml
+    path: ml-platform/argocd/bootstrap
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
   syncPolicy:
-    createNamespace: true
     automated:
       prune: true
       selfHeal: true

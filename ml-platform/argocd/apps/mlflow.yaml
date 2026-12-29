@@ -4,21 +4,17 @@ metadata:
   name: mlflow
   namespace: argocd
   finalizers:
-    - resources-finalizer.argocd.argoproj.io
+    - resources-finalizer.argoproj.io
 spec:
   project: default
   source:
-    repoURL: oci://ghcr.io/mlflow/charts
-    targetRevision: 3.19.0
-    chart: mlflow
-    helm:
-      valueFiles:
-        - https://raw.githubusercontent.com/EzzOps/ml-platform/master/ml-platform/platform/mlflow/values.yaml
+    repoURL: https://github.com/EzzOps/ml-platform.git
+    targetRevision: master
+    path: ml-platform/platform/mlflow
   destination:
     server: https://kubernetes.default.svc
     namespace: mlflow
   syncPolicy:
-    createNamespace: true
     automated:
       prune: true
       selfHeal: true

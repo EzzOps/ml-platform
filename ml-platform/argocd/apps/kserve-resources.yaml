@@ -1,24 +1,25 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: kserve
+  name: kserve-resources
   namespace: argocd
   finalizers:
-    - resources-finalizer.argoproj.io
+    - resources-finalizer.argocd.argoproj.io
 spec:
   project: default
   source:
-    repoURL: oci://ghcr.io/kserve/charts
-    targetRevision: v0.21.0
+    repoURL: https://github.com/EzzOps/ml-platform
+    targetRevision: master
+    path: ml-platform/platform/kserve
     chart: kserve-resources
     helm:
-      values: |
-        deploymentMode: Standard
+      valueFiles:
+        - ml-platform/platform/kserve-resources/values.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: kserve
   syncPolicy:
-    createNamespace: true
+
     automated:
       prune: true
       selfHeal: true
