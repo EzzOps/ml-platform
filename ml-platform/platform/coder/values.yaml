@@ -7,6 +7,14 @@ coder:
         secretKeyRef:
           name: coder-db-connection
           key: url
+    - name: CODER_OIDC_ISSUER_URL
+      value: "http://169.58.140.184:31001/realms/argocd"
+    - name: CODER_OIDC_CLIENT_ID
+      value: "coder"
+    - name: CODER_OIDC_CLIENT_SECRET
+      value: "coder-oidc-secret-2026"
+    - name: CODER_OIDC_SCOPES
+      value: "openid,profile,email,groups"
   image:
     tag: v2.40.4
   service:
