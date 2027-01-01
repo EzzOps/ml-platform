@@ -1,0 +1,25 @@
+# SeaweedFS Operator (OSS Helm chart, seaweedfs.github.io - verified 0.2.5 /
+# appVersion 1.0.52). Values are Git-tracked (platform/seaweedfs-operator/values.yaml)
+# and referenced by raw URL so the stack stays declarative/reproducible.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: seaweedfs-operator
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://seaweedfs.github.io/seaweedfs-operator/
+    chart: seaweedfs-operator
+    targetRevision: 0.2.5
+    valueFiles:
+      - https://raw.githubusercontent.com/EzzOps/ml-platform/master/ml-platform/platform/seaweedfs-operator/values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: seaweedfs-operator
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
