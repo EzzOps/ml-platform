@@ -1,0 +1,24 @@
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: airflow
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://airflow.apache.org
+    targetRevision: 1.22.0
+    chart: airflow
+    helm:
+      valueFiles:
+        - https://raw.githubusercontent.com/EzzOps/ml-platform/master/ml-platform/platform/airflow/values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: airflow
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

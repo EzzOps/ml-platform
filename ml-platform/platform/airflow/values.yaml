@@ -1,0 +1,14 @@
+
+executor: KubernetesExecutor
+enablePodLaunching: true
+webserver:
+  service:
+    type: NodePort
+    nodePort: 32005
+createUserJob:
+  useHelmHooks: false
+migrateDatabaseJob:
+  useHelmHooks: false
+postgresql:
+  enabled: true
+  postgresqlPassword: airflow-db-password-2026
