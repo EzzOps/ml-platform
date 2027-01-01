@@ -1,0 +1,22 @@
+# SeaweedFS cluster (ml-storage) + S3 buckets - the CRs are watched by the
+# seaweedfs-operator (its chart app is 'seaweedfs-operator').
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: seaweedfs
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/EzzOps/ml-platform.git
+    targetRevision: master
+    path: ml-platform/platform/seaweedfs
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: seaweedfs-operator
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
