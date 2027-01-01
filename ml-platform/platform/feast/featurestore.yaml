@@ -1,0 +1,27 @@
+# Feast FeatureStore CR - reconciled by the Feast Operator 0.69.0 (installed by
+# the 'feast-operator' Argo CD app from feast-dev/feast:stable
+# infra/feast-operator/dist/install.yaml).
+#
+# Schema (verified against the operator's FeatureStore CRD, 0.69.0/stable):
+#   - Store config lives under spec.services.<service>.persistence.dbStore.
+#   - dbStore.type + dbStore.secretRef: the Secret key defaults to the store
+#     type name; its value holds the data-store params as-is from
+#     feature_store.yaml.
+#   - The 0.69.0 dbStore type enum does NOT include raw S3/GCS/HDFS offline
+#     stores, so v1 uses the operator's default file-based offline store.
+#     The 'feature-store' Seaweed bucket (platform/seaweedfs/) is staged for
+#     S3-backed materialization/artifacts in a later iteration.
+apiVersion: feast.dev/v1
+kind: FeatureStore
+metadata:
+  name: ml-feature-store
+  namespace: feast
+spec:
+  feastProject: ml_platform
+  services:
+    onlineStore:
+      persistence:
+        dbStore:
+          type: redis
+          secretRef:
+            name: feast-online-store

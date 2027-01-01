@@ -137,3 +137,4 @@ spec:
     - name: http
       port: 5000
       targetPort: http
+      nodePort: 32004

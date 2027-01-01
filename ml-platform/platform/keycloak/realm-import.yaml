@@ -56,26 +56,6 @@ spec:
       - roles
       - web-origins
       - groups
-    # Confidential OIDC client consumed by the oauth2-proxy in front of MLflow
-    # (NodePort 32004). Client secret is tracked in Git, same convention as argocd.
-    - clientId: mlflow
-      name: MLflow
-      enabled: true
-      publicClient: false
-      secret: mlflow-oidc-secret-2026
-      standardFlowEnabled: true
-      redirectUris:
-      - http://169.58.140.184:32004/oauth2/callback
-      - https://169.58.140.184:32004/oauth2/callback
-      webOrigins:
-      - http://169.58.140.184:32004
-      - https://169.58.140.184:32004
-      - "+"
-      defaultClientScopes:
-      - openid
-      - profile
-      - email
-      - groups
     # Confidential OIDC client consumed by Coder (NodePort 32010).
     # Coder's OIDC callback is <CODER_ACCESS_URL>/api/v2/users/oidc/callback.
     - clientId: coder

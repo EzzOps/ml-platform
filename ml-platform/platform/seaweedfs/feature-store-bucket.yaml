@@ -1,0 +1,10 @@
+
+apiVersion: seaweed.seaweedfs.com/v1
+kind: Bucket
+metadata:
+  name: feature-store
+  namespace: seaweedfs-operator
+spec:
+  name: feature-store
+  seaweedRef:
+    name: ml-storage
