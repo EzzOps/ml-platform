@@ -1,0 +1,26 @@
+# Feast Operator - installed from upstream (GitOps: no vendoring of the 25k-line
+# generated install manifest). Reconciles the FeatureStore CRs in 'feast'.
+#
+# Source: feast-dev/feast stable branch, single-file install manifest
+# (verified: dist/ contains install.yaml; operator image 0.69.0, quay.io/feastdev).
+# The manifest declares its own namespace (feast-operator-system), so this app
+# has no destination.namespace - Argo CD respects per-resource namespaces.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: feast-operator
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/feast-dev/feast.git
+    targetRevision: stable
+    path: infra/feast-operator/dist/install.yaml
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
